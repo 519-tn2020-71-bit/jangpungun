@@ -1944,12 +1944,16 @@ function drawSwing(e,sx,sy,t){if(!e.swing)return;const q=(performance.now()/1000
   const d=e.dir,[dx,dy]=DIRV[d],base={r:Math.PI/2,l:-Math.PI/2,u:0,d:Math.PI}[d],hx=sx+8+dx*4,hy=sy+2+(dy<0?-3:dy>0?3:0);ctx.save();
   if(id==="spear"){const k=q<0.3?-q/0.3*3:q<0.55?-3+(q-0.3)/0.25*15:12*(1-(q-0.55)/0.45*0.6);ctx.translate(hx+dx*k,hy+dy*k);ctx.rotate(base);ctx.scale(1.2,1.2);h.d(0,7,t);ctx.restore();
     if(q>0.3&&q<0.85){ctx.strokeStyle="rgba(255,255,255,"+(0.8*(1-(q-0.3)/0.55))+")";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(hx+dx*10,hy+dy*10);ctx.lineTo(hx+dx*(26+k),hy+dy*(26+k));ctx.stroke()}return}
-  const s=d==="l"||d==="u"?-1:1,up=base-s*1.1,down=base+s*0.6,ease=x=>1-Math.pow(1-x,3);
-  const ang=q<0.25?base-s*(0.5+0.6*ease(q/0.25)):q<0.42?up+(down-up)*ease((q-0.25)/0.17):down;
-  if(q>=0.25){const a1=q<0.42?ang:down,fade=q<0.42?0.9:0.9*(1-(q-0.42)/0.58),R=24;
-    ctx.fillStyle="rgba(255,255,255,"+fade*0.55+")";ctx.beginPath();ctx.arc(hx,hy,R,up-Math.PI/2,a1-Math.PI/2,s<0);ctx.arc(hx,hy,R-7,a1-Math.PI/2,up-Math.PI/2,s>0);ctx.closePath();ctx.fill();
-    ctx.strokeStyle="rgba(255,250,215,"+fade+")";ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(hx,hy,R,up-Math.PI/2,a1-Math.PI/2,s<0);ctx.stroke()}
-  ctx.translate(hx,hy);ctx.rotate(ang);ctx.scale(1.35,1.35);h.d(0,0,t);ctx.restore()}
+  const ease=x=>1-Math.pow(1-x,3),A=0.15,B=0.27,ch=q<A?0:q<B?ease((q-A)/(B-A)):1,tr=q<A?0:Math.max(0,1-(q-A)/0.32);
+  if(dy){const k=q<A?0.4+0.6*ease(q/A):1-ch,ay=hy-4-k*8,sy2=dy>0?1.35*k-0.75*(1-k):0.5+0.85*k,lift=dy<0?-2*(1-k):0;
+    if(tr>0){ctx.strokeStyle="rgba(255,250,215,"+(0.85*tr)+")";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(hx+0.5,hy-26);ctx.lineTo(hx+0.5,dy>0?hy+12*ch:hy-6);ctx.stroke()}
+    ctx.translate(hx,ay+lift);ctx.scale(1.35,sy2);h.d(0,0,t);ctx.restore();return}
+  const s=d==="l"?-1:1,rest=base-s*0.35,up=base-s*1.45,down=base+s*0.55,px=hx+dx*3*ch,py=hy-2;
+  const ang=q<A?rest+(up-rest)*ease(q/A):up+(down-up)*ch;
+  if(tr>0&&q>=A){const R=21,a0=up-Math.PI/2,a1=ang-Math.PI/2;
+    ctx.strokeStyle="rgba(255,250,215,"+(0.9*tr)+")";ctx.lineWidth=2;ctx.beginPath();ctx.arc(px,py,R,a0,a1,s<0);ctx.stroke();
+    ctx.strokeStyle="rgba(255,255,255,"+(0.45*tr)+")";ctx.lineWidth=1;ctx.beginPath();ctx.arc(px,py,R-3,a0+(a1-a0)*0.35,a1,s<0);ctx.stroke()}
+  ctx.translate(px,py);ctx.rotate(ang);ctx.scale(1.35,1.35);h.d(0,0,t);ctx.restore()}
 /* 건네기: 준 사람 손에서 받는 사람 손으로 날아가 그 인물에게 생긴다 */
 async function give(from,to,id,opt){
   opt=opt||{};if(from&&!opt.keep)holdDel(from,id);
